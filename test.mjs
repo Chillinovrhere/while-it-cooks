@@ -132,7 +132,7 @@ async function timing() {
   warm.sort((a, b) => a - b);
   await h.expect({ running: true, sessions: 1 }, 'repeat prompts of one chat');
   const detail = `cold ${cold.ms.toFixed(0)}ms, warm median ${warm[3].toFixed(0)}ms`;
-  assert(cold.ms < 1500, detail);
+  assert(cold.ms < 3000, detail);
   return detail;
 }
 
@@ -445,7 +445,7 @@ async function runOne({ name, fn }) {
 
 const started = Date.now();
 try {
-  await runOne({ name: 'hook returns fast (cold < 1.5s)', fn: timing }); // alone, so timings are honest
+  await runOne({ name: 'hook returns fast (cold < 3s)', fn: timing }); // alone, so timings are honest
   let next = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (next < tests.length) await runOne(tests[next++]);

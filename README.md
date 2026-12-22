@@ -65,7 +65,7 @@ No accounts, no tracking, and it makes no network requests of its own. It only a
 ## If something's off
 
 - **Nothing opens.** Restart Claude Code, then check `.\reels.exe status` and `reels.log`. If you use an unusual terminal, add it to `apps`.
-- **The first message is slow.** The background program takes a second or two to start. It quits after four idle hours.
+- **The first message is slow.** The background program takes about two seconds to start. After that it adds around half a second per message. It quits after four idle hours.
 - **Mac or Linux?** Not supported. [claude-brainrot](https://github.com/unoptimal/claude-brainrot) does something similar on Mac.
 
 ## Uninstall
