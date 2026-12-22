@@ -1,0 +1,12 @@
+{
+  "sites": [
+    "https://www.instagram.com/reels/",
+    "https://x.com/",
+    "https://www.youtube.com/shorts"
+  ],
+  "delaySeconds": 10,
+  "minShowSeconds": 3,
+  "maxMinutes": 10,
+  "width": 460,
+  "browser": "auto"
+}

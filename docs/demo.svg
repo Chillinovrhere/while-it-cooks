@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Animation: a prompt is sent, a reels window opens at the right edge while Claude works, and closes when Claude is done">
+<style>
+.a{animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-fill-mode:both}
+.work{animation-name:work}@keyframes work{0%,8%{opacity:0}10%,74%{opacity:1}76%,100%{opacity:0}}
+.done{animation-name:done}@keyframes done{0%,75%{opacity:0}78%,97%{opacity:1}100%{opacity:0}}
+.ask{animation-name:ask}@keyframes ask{0%{opacity:0}4%,97%{opacity:1}100%{opacity:0}}
+.reel{animation-name:reel}@keyframes reel{0%,22%{transform:translateX(260px)}27%,77%{transform:translateX(0)}81%,100%{transform:translateX(260px)}}
+.feed{animation-name:feed}@keyframes feed{0%,36%{transform:translateY(0)}40%,54%{transform:translateY(-460px)}58%,100%{transform:translateY(-920px)}}
+</style>
+<defs><clipPath id="s"><rect width="960" height="540" rx="12"/></clipPath><clipPath id="r"><rect x="710" y="44" width="236" height="452" rx="8"/></clipPath></defs>
+<g clip-path="url(#s)">
+<rect width="960" height="540" fill="#1f2328"/>
+<rect width="960" height="34" fill="#2b3138"/><text x="18" y="23" fill="#c9d1d9" font-size="14">Claude Code</text>
+<g class="a ask"><rect x="300" y="70" width="350" height="46" rx="10" fill="#34404d"/><text x="318" y="99" fill="#f0f3f6" font-size="17">refactor the login page please</text></g>
+<g class="a work"><text x="60" y="164" fill="#e3b341" font-size="17">Working...</text>
+<g fill="#39424c"><rect x="60" y="186" width="470" height="12" rx="3"/><rect x="60" y="212" width="540" height="12" rx="3"/><rect x="60" y="238" width="390" height="12" rx="3"/><rect x="60" y="278" width="510" height="12" rx="3"/><rect x="60" y="304" width="330" height="12" rx="3"/></g></g>
+<g class="a done"><text x="60" y="164" fill="#7ee787" font-size="17">Done. All tests pass.</text></g>
+<rect x="60" y="466" width="590" height="46" rx="10" fill="none" stroke="#444c56"/><text x="78" y="495" fill="#768390" font-size="16">Reply to Claude</text>
+<g class="a reel"><rect x="700" y="8" width="256" height="498" rx="12" fill="#0d1117" stroke="#59636e"/><text x="716" y="31" fill="#c9d1d9" font-size="14">Reels</text>
+<g clip-path="url(#r)"><g class="a feed">
+<g><rect x="710" y="44" width="236" height="452" fill="#2f6f73"/><circle cx="828" cy="235" r="62" fill="#f4d58d"/><path d="M710 390 Q770 320 828 372 T946 350 V496 H710Z" fill="#1b4447"/></g>
+<g transform="translate(0 460)"><rect x="710" y="44" width="236" height="452" fill="#b5483a"/><rect x="768" y="190" width="120" height="120" fill="#f2e8cf" transform="rotate(12 828 250)"/><rect x="710" y="400" width="236" height="96" fill="#7a2c22"/></g>
+<g transform="translate(0 920)"><rect x="710" y="44" width="236" height="452" fill="#3d5a3c"/><path d="M828 150 L900 330 H756Z" fill="#e9c46a"/><rect x="710" y="380" width="236" height="116" fill="#253a25"/></g>
+</g></g></g>
+</g></svg>
