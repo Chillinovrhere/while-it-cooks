@@ -10,7 +10,7 @@ Send Claude a job. If it's still going after 10 seconds, a slim window opens at 
 
 ## Install
 
-You need Windows 10 or 11, [Claude Code](https://claude.com/claude-code) (desktop app or terminal) and a Chromium browser: Brave, Chrome, Edge or Vivaldi.
+You need Windows 10 or 11, [Claude Code](https://claude.com/claude-code) 2.1.139 or newer (desktop app or terminal) and a Chromium browser: Brave, Chrome, Edge or Vivaldi.
 
 ```powershell
 git clone https://github.com/Chillinovrhere/while-it-cooks.git
@@ -18,7 +18,7 @@ cd while-it-cooks
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-There is no .exe to download. The installer builds one on your PC from [reels.cs](reels.cs), using the compiler that already comes with Windows. It then adds four hooks to Claude Code's `settings.json` and keeps a backup next to it.
+There is no .exe to download. The installer builds one on your PC from [reels.cs](reels.cs), using the compiler that already comes with Windows. It then adds five hooks to Claude Code's `settings.json` and keeps a backup next to it.
 
 Keep the folder where it is afterwards. If you move it, run `install.ps1` again.
 
@@ -50,7 +50,7 @@ Edit `config.json`. Changes apply from your next prompt.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `sites` | Reels, X, Shorts | Opened in turn, one per session. Any web address works |
+| `sites` | Reels, X, Shorts | Opened in turn, one per session. Any web address works, with its `https://` |
 | `delaySeconds` | `10` | How long Claude has to be working first |
 | `minShowSeconds` | `3` | Shortest time the window stays up |
 | `maxMinutes` | `10` | Longest time the window stays up |

@@ -197,11 +197,11 @@ test('two overlapping chats: one window until both done', async () => {
   h.counts(1, 1);
 });
 
-test('SessionEnd finishes a chat', async () => {
+for (const event of ['SessionEnd', 'StopFailure']) test(event + ' finishes a chat', async () => {
   const h = makeHome();
   await h.chat('s1');
   await h.opened();
-  await h.done('s1', 'SessionEnd');
+  await h.done('s1', event);
   await h.closed();
   await h.expect({ sessions: 0, window: 'none' });
 });
@@ -294,6 +294,7 @@ test('command variants and toggle (case, space, . !)', async () => {
   const off = () => fs.existsSync(h.file('off.flag'));
   for (const [text, want] of [
     ['  REELS OFF!  ', true], ['Reels Off.', true], ['reels off', true], ['\n\tReEls oN. \r\n', false], ['reels on!', false],
+    ['<ide_opened_file>The user opened the file c:\\a.ts in the IDE.</ide_opened_file>\nreels off', true], ['<ide_selection>a\nb</ide_selection>\nreels on', false],
     ['reels', true], ['Reels!', false], ['  reels.  ', true], ['REELS', false],
   ]) {
     await h.command(text);
@@ -314,7 +315,7 @@ test('commands work when not present', async () => {
 
 test('near-miss and unicode/quoted prompts are ordinary chats', async () => {
   const h = makeHome({ delaySeconds: 3 });
-  const prompts = ['reels off please', 'reels!!', 'reels?', 'turn reels off', 'say "reels off"', '"reels"',
+  const prompts = ['reels off please', '<ide_selection>reels off</ide_selection>\nfix this', 'reels!!', 'reels?', 'turn reels off', 'say "reels off"', '"reels"',
     'héllo 👋 中文 "quoted" \'single\' back\\slash\n{"session_id":"zzz","hook_event_name":"Stop"}', 'x'.repeat(200000)];
   for (let i = 0; i < prompts.length; i++) await h.chat('s' + i, prompts[i]);
   await h.expect({ sessions: prompts.length, off: false });

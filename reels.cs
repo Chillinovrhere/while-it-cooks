@@ -47,7 +47,9 @@ static class Program
         catch (Exception e)
         {
             Log.Write("ERROR " + command + ": " + e.Message);
-            return command == "hook" ? 0 : 1; // a hook must never get in the way of a prompt
+            if (command == "hook") return 0; // a hook must never get in the way of a prompt
+            Print(e.Message + "\n");
+            return 1;
         }
     }
 
@@ -76,10 +78,11 @@ static class Program
         switch (Str(input, "hook_event_name"))
         {
             case "UserPromptSubmit":
-                Match m = Regex.Match(Str(input, "prompt").Trim(), @"^reels(?:\s+(on|off))?[.!]?$", RegexOptions.IgnoreCase);
+                // VS Code and Cursor put the open file in front of the message, in <ide_...> tags.
+                Match m = Regex.Match(Str(input, "prompt").Trim(), @"^(?:<(?<tag>ide_\w+)>.*?</\k<tag>>\s*)*reels(?:\s+(?<to>on|off))?[.!]?$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                 if (m.Success)
                 {
-                    bool off = m.Groups[1].Success ? m.Groups[1].Value.ToLowerInvariant() == "off" : !File.Exists(OffFlag);
+                    bool off = m.Groups["to"].Success ? m.Groups["to"].Value.ToLowerInvariant() == "off" : !File.Exists(OffFlag);
                     if (off) { File.WriteAllText(OffFlag, ""); Client.Send("clear", 500); }
                     else File.Delete(OffFlag);
                     Print(Json.Serialize(new Dictionary<string, object> {
@@ -93,6 +96,7 @@ static class Program
                 Client.SendStarting("start\t" + session + "\t" + claude + "\t" + Str(input, "transcript_path"));
                 return;
             case "Stop":
+            case "StopFailure": // the turn died on an API error or usage limit, so Stop never fires
             case "SessionEnd":
                 Client.Send("done\t" + session, 500);
                 return;
@@ -127,7 +131,7 @@ static class Log
 /// Adds or removes the hooks in Claude Code's settings.json and leaves everything else in it alone.
 static class Installer
 {
-    static readonly string[] Events = { "UserPromptSubmit", "Stop", "SessionEnd", "Notification" };
+    static readonly string[] Events = { "UserPromptSubmit", "Stop", "StopFailure", "SessionEnd", "Notification" };
 
     public static int Run(bool install)
     {
@@ -149,12 +153,23 @@ static class Installer
             return Fail("\"hooks\" in " + path + " is not an object, so nothing was changed.");
 
         // Take out any older copy of ours first, so installing twice is harmless.
+        bool hadOurs = false;
         foreach (string name in hooks.Keys.ToList())
         {
             var groups = hooks[name] as ArrayList;
             if (groups == null) continue;
             int before = groups.Count;
-            foreach (object g in groups.Cast<object>().Where(IsOurs).ToList()) groups.Remove(g);
+            foreach (var g in groups.OfType<Dictionary<string, object>>().ToList())
+            {
+                object list;
+                var entries = g.TryGetValue("hooks", out list) ? list as ArrayList : null;
+                if (entries == null) continue;
+                var ours = entries.Cast<object>().Where(IsOurs).ToList();
+                if (ours.Count == 0) continue;
+                hadOurs = true;
+                foreach (object h in ours) entries.Remove(h);
+                if (entries.Count == 0) groups.Remove(g); // keep the group if the user put a hook of their own in it
+            }
             if (groups.Count == 0 && before > 0) hooks.Remove(name);
         }
         if (install)
@@ -166,13 +181,14 @@ static class Installer
                 var groups = hooks[name] as ArrayList;
                 if (groups == null) return Fail("hooks." + name + " in " + path + " is not a list, so nothing was changed.");
                 groups.Add(new Dictionary<string, object> { { "hooks", new ArrayList { new Dictionary<string, object> {
-                    { "type", "command" }, { "command", "\"" + exe + "\" hook" }, { "timeout", 8 } } } } });
+                    // args makes Claude Code start the exe directly. A plain command line needs Git Bash: PowerShell can't parse it.
+                    { "type", "command" }, { "command", exe }, { "args", new ArrayList { "hook" } }, { "timeout", 8 } } } } });
             }
         }
         if (hooks.Count > 0) settings["hooks"] = hooks; else settings.Remove("hooks");
 
         Directory.CreateDirectory(folder);
-        if (File.Exists(path)) File.Copy(path, path + ".before-reels.bak", true);
+        if (File.Exists(path) && !hadOurs) File.Copy(path, path + ".before-reels.bak", true); // never replace a clean backup with a hooked one
         var text = new StringBuilder();
         Pretty(text, settings, "", json);
         string temp = path + ".reels.tmp";
@@ -184,13 +200,13 @@ static class Installer
 
     static int Fail(string why) { Program.Print(why + "\n"); return 1; }
 
-    static bool IsOurs(object group)
+    static bool IsOurs(object hook)
     {
-        var g = group as Dictionary<string, object>;
-        object list, command;
-        if (g == null || !g.TryGetValue("hooks", out list) || !(list is ArrayList)) return false;
-        return ((ArrayList)list).OfType<Dictionary<string, object>>().Any(h =>
-            h.TryGetValue("command", out command) && command is string && ((string)command).EndsWith("/reels.exe\" hook"));
+        var h = hook as Dictionary<string, object>;
+        object command;
+        if (h == null || !h.TryGetValue("command", out command) || !(command is string)) return false;
+        string c = (string)command; // v1.0.0 wrote "...reels.exe" hook, later versions keep "hook" in args
+        return c.EndsWith("/reels.exe\" hook") || (h.ContainsKey("args") && c.EndsWith("/reels.exe"));
     }
 
     static void Pretty(StringBuilder o, object v, string indent, JavaScriptSerializer json)
